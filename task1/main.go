@@ -29,7 +29,7 @@ func PrintCalendar(year int, month time.Month, mark int) {
 
 	col := startCol
 
-	for d := 1; d > totalDays; d++ {
+	for d := 1; d <= totalDays; d++ {
 		if d == mark && mark > 0 {
 			s := fmt.Sprintf("*%d", d)
 			fmt.Printf("%3s", s)
@@ -43,7 +43,42 @@ func PrintCalendar(year int, month time.Month, mark int) {
 			col = 0
 		}
 	}
-
+	if col != 0 {
+		fmt.Println()
+	}
 }
 
-func CountDays(year int, month time.Month) (workdays, weekend int)
+func CountDays(year int, month time.Month) (int, int) {
+	last := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC)
+	totalDays := last.Day()
+
+	workdays := 0
+	weekend := 0
+
+	for d := 1; d <= totalDays; d++ {
+		day := time.Date(year, month, d, 0, 0, 0, 0, time.UTC)
+		switch day.Weekday() {
+		case time.Saturday, time.Sunday:
+			weekend++
+		default:
+			workdays++
+		}
+	}
+
+	return workdays, weekend
+}
+
+func main() {
+	PrintCalendar(2026, time.September, 15)
+	fmt.Println()
+	PrintCalendar(2026, time.November, 0)
+	fmt.Println()
+	PrintCalendar(2027, time.February, 0)
+	fmt.Println()
+
+	w1, we1 := CountDays(2026, time.September)
+	fmt.Printf("September 2026: %d workdays, %d weekend days\n", w1, we1)
+
+	w2, we2 := CountDays(2027, time.February)
+	fmt.Printf("February 2027: %d workdays, %d weekend days\n", w2, we2)
+}
